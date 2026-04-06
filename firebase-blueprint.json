@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "UserFinancialData": {
+      "title": "Dados Financeiros do Usuário",
+      "description": "Contém todas as informações financeiras de um usuário específico.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "ID único do usuário do Firebase Auth" },
+        "incomes": { "type": "array", "items": { "type": "object" } },
+        "fixedExpenses": { "type": "array", "items": { "type": "object" } },
+        "variableExpenses": { "type": "array", "items": { "type": "object" } },
+        "debts": { "type": "array", "items": { "type": "object" } },
+        "assets": { "type": "array", "items": { "type": "object" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/userFinancialData/{uid}": {
+      "schema": "UserFinancialData",
+      "description": "Documento único por usuário contendo seus dados financeiros."
+    }
+  }
+}

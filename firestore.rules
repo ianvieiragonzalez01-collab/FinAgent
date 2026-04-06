@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: userFinancialData
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required) - Owner's UID
+    //   - incomes: list (required) - List of income objects
+    //   - fixedExpenses: list (required) - List of fixed expense objects
+    //   - variableExpenses: list (required) - List of variable expense objects
+    //   - debts: list (required) - List of debt objects
+    //   - assets: list (required) - List of asset objects
+    //   - updatedAt: timestamp (required) - Last update time
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidFinancialData(data) {
+      return data.keys().hasAll(['uid', 'incomes', 'fixedExpenses', 'variableExpenses', 'debts', 'assets', 'updatedAt']) &&
+             data.uid == request.auth.uid &&
+             data.incomes is list &&
+             data.fixedExpenses is list &&
+             data.variableExpenses is list &&
+             data.debts is list &&
+             data.assets is list;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /userFinancialData/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidFinancialData(request.resource.data);
+      allow update: if isOwner(uid) && isValidFinancialData(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
